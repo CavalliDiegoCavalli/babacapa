@@ -87,6 +87,13 @@ ${hoop(31.5, 150)}${hoop(528.5, 150)}${hoop(280, 12, true)}${hoop(280, 288, true
     { id: 'tocco', screen: 'live', target: 'giocatore-in-campo', place: 'right', icon: 'hand',
       title: 'Un tocco per ogni azione',
       text: 'Tocca un giocatore <b>In campo</b> per segnare tiri, canestri e falli. Tocca un giocatore in <b>Panchina</b> per farlo entrare.' },
+    /* SP-IN (2026-12-12, 1.35.4-dev.4, tela Falli 2026-27): falli gravi nel dialog del giocatore e provvedimenti della panchina */
+    { id: 'falli', screen: 'live-falli', target: 'falli-gravi', place: 'left', icon: 'hand',
+      title: 'Falli gravi: cerchiato vuol dire GD',
+      text: 'I falli gravi sono <b>Tecnici</b>, <b>Tattico</b> e <b>Flagrante</b>. Quelli cerchiati contano per il GD: questo giocatore ha già un T1 di categoria 1, quindi un altro cerchiato vale GD e il referto lo segnala da solo.' },
+    { id: 'panchina', screen: 'live-panchina', target: 'panchina', place: 'left', icon: 'hand',
+      title: 'I falli della panchina',
+      text: 'Da <b>Panchina</b> segni <b>C1</b> all’allenatore, oppure scegli chi della panchina ha commesso il fallo e segni <b>B1</b> o <b>B2</b>. Vanno tutti nella riga dell’allenatore, che va in GD da solo.' },
     /* SP-IN (Diego, 2026-12-02, 1.35.3-dev.23, tela https://claude.ai/artifact/R2xqqPc7FbM4x5Dupr829E): cronometro, time out e note */
     { id: 'cronometro', screen: 'live', target: 'cronometro', place: 'bottom', icon: 'flag',
       title: 'Il cronometro',
@@ -239,11 +246,13 @@ ${hoop(31.5, 150)}${hoop(528.5, 150)}${hoop(280, 12, true)}${hoop(280, 288, true
     const card = T.layer.querySelector('.rgd-card');
     const lbl = T.o.label ? T.o.label(i, tot, s) : `Guida · ${i + 1} di ${tot}`; // SP-IN (2026-11-03): occhiello del tour e delle guide per ruolo
     card.setAttribute('aria-label', lbl.replace(' · ', ', passo '));
+    // SP-IN (2026-12-14, 1.35.4-dev.14, Diego): barra di avanzamento in cima al riquadro al posto dei pallini, che con molti
+    // passi spingevano Indietro e Avanti fuori dal riquadro; il numero del passo resta nell'occhiello
     card.innerHTML = `<span class="rgd-arrow" aria-hidden="true"></span>
   <header><span class="rgd-step">${esc(lbl)}</span><button type="button" class="rgd-exit" data-rgd="exit">Esci</button></header>
   <div class="rgd-body">${s.icon ? `<span class="rgd-ic">${ico(s.icon, 20)}</span>` : ''}<div><h2>${esc(s.title)}</h2><p>${s.text}</p></div></div>
-  <footer><span class="rgd-dots" aria-hidden="true">${(d => Array.from({ length: d.n }, (_, k) => `<i${k === d.k ? ' class="on"' : ''}></i>`).join(''))(T.o.dots ? T.o.dots(i, s) : { n: tot, k: i })}</span>
-    <span class="rgd-btns">${i ? '<button type="button" class="btn" data-rgd="back">Indietro</button>' : ''}${last ? '<button type="button" class="btn go" data-rgd="done">Fine</button>' : `<button type="button" class="btn primary" data-rgd="next">Avanti ${ico('right', 16, 2.4)}</button>`}</span></footer>`;
+  <span class="rgd-prog" aria-hidden="true"><i style="width:${(d => Math.round((d.k + 1) / Math.max(1, d.n) * 1000) / 10)(T.o.dots ? T.o.dots(i, s) : { n: tot, k: i })}%"></i></span>
+  <footer><span class="rgd-btns">${i ? '<button type="button" class="btn" data-rgd="back">Indietro</button>' : ''}${last ? '<button type="button" class="btn go" data-rgd="done">Fine</button>' : `<button type="button" class="btn primary" data-rgd="next">Avanti ${ico('right', 16, 2.4)}</button>`}</span></footer>`;
     if (T.ro) T.ro.disconnect();
     if (T.el && window.ResizeObserver) { T.ro = new ResizeObserver(() => T && place()); T.ro.observe(T.el); }
     place();
